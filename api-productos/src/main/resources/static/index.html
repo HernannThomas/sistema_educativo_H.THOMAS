@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gestión de Productos — CRUD</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div>
+        <h1>Gestión de Productos</h1>
+        <p class="subtitle">Catálogo conectado a <code>/api/productos</code></p>
+      </div>
+      <div class="header-actions">
+        <span id="product-count" class="badge" aria-live="polite">0 productos</span>
+        <button type="button" id="btn-new-product" class="btn btn-primary">
+          + Nuevo producto
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <section class="toolbar" aria-label="Filtros y acciones">
+        <div class="search-box">
+          <label for="search-input" class="visually-hidden">Buscar producto</label>
+          <input
+            type="search"
+            id="search-input"
+            placeholder="Buscar por nombre o descripción..."
+            autocomplete="off"
+          >
+        </div>
+        <button type="button" id="btn-refresh" class="btn btn-secondary">
+          Actualizar
+        </button>
+      </section>
+
+      <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+      <div id="loading-state" class="state-card" hidden>
+        Cargando productos...
+      </div>
+
+      <div id="empty-state" class="state-card" hidden>
+        <p>No hay productos para mostrar.</p>
+        <button type="button" id="btn-empty-create" class="btn btn-primary">
+          Crear primer producto
+        </button>
+      </div>
+
+      <div
+        id="table-region"
+        tabindex="0"
+        role="region"
+        aria-labelledby="productos-table-caption"
+        class="table-wrapper"
+        hidden
+      >
+        <table id="productos-table">
+          <caption id="productos-table-caption" class="visually-hidden">
+            Listado de productos registrados
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">ID</th>
+              <th scope="col">Nombre</th>
+              <th scope="col">Descripción</th>
+              <th scope="col" class="num-col">Precio</th>
+              <th scope="col" class="actions-col">Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="productos-tbody"></tbody>
+        </table>
+      </div>
+    </main>
+  </div>
+
+  <!-- Modal Crear / Editar Producto -->
+  <dialog id="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form" novalidate>
+      <header class="dialog-header">
+        <h1 id="product-dialog-title">Nuevo producto</h1>
+        <button type="button" id="btn-close-product-dialog" class="btn-icon" aria-label="Cerrar">
+          ✕
+        </button>
+      </header>
+
+      <div class="dialog-body">
+        <input type="hidden" id="product-id">
+
+        <div class="field">
+          <label for="product-name">Nombre <span aria-hidden="true">*</span></label>
+          <span id="name-hint" class="hint">Obligatorio. Ej.: Teclado Mecánico</span>
+          <input
+            type="text"
+            id="product-name"
+            name="nombre"
+            required
+            maxlength="150"
+            autofocus
+            aria-describedby="name-hint"
+            data-error="name-error"
+          >
+          <div id="name-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> El nombre es obligatorio.
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="product-description">Descripción</label>
+          <span id="description-hint" class="hint">Opcional. Breve detalle del producto</span>
+          <textarea
+            id="product-description"
+            name="descripcion"
+            rows="3"
+            maxlength="500"
+            aria-describedby="description-hint"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="product-price">Precio <span aria-hidden="true">*</span></label>
+          <span id="price-hint" class="hint">Debe ser mayor a 0 (ej.: 85.50)</span>
+          <input
+            type="number"
+            id="product-price"
+            name="precio"
+            required
+            min="0.01"
+            step="0.01"
+            aria-describedby="price-hint"
+            data-error="price-error"
+          >
+          <div id="price-error" class="error-msg">
+            <span role="img" aria-label="Error">❌</span> El precio debe ser mayor a cero.
+          </div>
+        </div>
+
+        <div id="form-server-error" class="server-error" role="alert" hidden></div>
+      </div>
+
+      <footer class="dialog-footer">
+        <button type="button" id="btn-cancel-product" class="btn btn-secondary">
+          Cancelar
+        </button>
+        <button type="submit" id="btn-save-product" class="btn btn-primary">
+          Guardar
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Modal Confirmar Eliminación -->
+  <dialog id="delete-dialog" aria-labelledby="delete-dialog-title">
+    <form method="dialog" class="dialog-confirm">
+      <h1 id="delete-dialog-title">¿Eliminar producto?</h1>
+      <p id="delete-dialog-message">Esta acción no se puede deshacer.</p>
+      <div class="dialog-footer">
+        <button type="submit" value="cancel" class="btn btn-secondary" autofocus>
+          Cancelar
+        </button>
+        <button type="submit" value="confirm" class="btn btn-danger">
+          Eliminar
+        </button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
